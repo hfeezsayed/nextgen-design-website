@@ -28,9 +28,8 @@ export default function ContactInfo() {
               Our Location
             </h3>
             <p className="text-gray-600">
-              Shop No.3, Above Janhit Medical Store, Dhanlaxmi Lane, Andheri -
-              Ghatkopar Link Road, Near Aslpha Metro, Station,Aslpha Village,
-              Mumbai, Maharashtra 400072
+              Office no. 121, 1st Floor, B-Wing, Pranik Chembers, Saki Vihar
+              road, Sakinaka, Andheri(E), MUM-400072
             </p>
           </div>
 
