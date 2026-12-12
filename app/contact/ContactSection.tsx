@@ -12,22 +12,26 @@ export default function ContactSection() {
     e.preventDefault();
     setLoading(true);
 
-    const formData = new FormData(e.target);
-    const payload = Object.fromEntries(formData.entries());
+    try {
+      const formData = new FormData(e.target);
+      const payload = Object.fromEntries(formData.entries());
 
-    const res = await fetch("/api/send-contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+      const res = await fetch("/api/send-contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-    setLoading(false);
-
-    if (res.ok) {
-      toast.success("Thank you! We’ll contact you shortly.");
-      e.target.reset();
-    } else {
+      if (res.ok) {
+        window.location.href = "/thank-you";
+      } else {
+        toast.error("Something went wrong. Please try again.");
+      }
+    } catch (error) {
+      console.error("Contact form submission failed:", error);
       toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
