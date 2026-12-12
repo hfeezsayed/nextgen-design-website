@@ -1,7 +1,7 @@
 
-export const runtime = "nodejs";
-
 import nodemailer from "nodemailer";
+
+export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   try {
@@ -10,8 +10,14 @@ export async function POST(req: Request) {
     const gmailUser = process.env.GMAIL_USER;
     const gmailPass = process.env.GMAIL_PASS?.replace(/\s/g, "");
 
+    // Safe diagnostic: never log actual credentials
+    console.info("[send-contact] Gmail environment check:", {
+      hasGmailUser: Boolean(gmailUser),
+      hasGmailPass: Boolean(gmailPass),
+    });
+
     if (!gmailUser || !gmailPass) {
-      console.error("Gmail credentials are missing.");
+      console.error("[send-contact] Gmail credentials are missing.");
 
       return Response.json(
         { success: false, message: "Email configuration error" },
@@ -25,13 +31,9 @@ export async function POST(req: Request) {
         user: gmailUser,
         pass: gmailPass,
       },
-
-      // TEMPORARY LOCAL TEST ONLY
-      // Do not deploy this TLS setting to production.
-      tls: {
-        rejectUnauthorized: false,
-      },
     });
+
+    console.info("[send-contact] Attempting to send email.");
 
     await transporter.sendMail({
       from: `"NextGen Design" <${gmailUser}>`,
@@ -48,10 +50,24 @@ Message: ${data.message}
       `,
     });
 
+    console.info("[send-contact] Email sent successfully.");
+
     return Response.json({ success: true });
 
   } catch (error) {
-    console.error("Email error:", error);
+    const err = error as Error & {
+      code?: string;
+      command?: string;
+      responseCode?: number;
+    };
+
+    console.error("[send-contact] Email error:", {
+      name: err.name,
+      message: err.message,
+      code: err.code,
+      command: err.command,
+      responseCode: err.responseCode,
+    });
 
     return Response.json(
       { success: false, message: "Unable to send email" },
